@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: daily_revenue
+    description: Doanh thu theo ngày
+    columns:
+      - name: order_date
+        description: Ngày đặt hàng
+        data_type: 'datetime'
+  - name: revenue_by_month_category
+    description: Một dòng là một cặp tháng đặt đơn và category, kèm doanh thu và lợi nhuận (không tính đơn Cancelled và Returned).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_month, category]
+    columns:
+      - name: order_month
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+         # warn: category null chỉ làm lệch cách phân nhóm chứ không sai tổng doanh thu, nên cảnh báo thay vì chặn pipeline.
+          - not_null:
+              config:
+                severity: warn
+      - name: revenue
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
